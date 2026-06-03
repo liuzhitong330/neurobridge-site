@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroBridge — Restoring Movement Through AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Reset & base ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #F5F0EB;
+      --bg-2:      #EDE8E2;
+      --bg-3:      #E4DDD6;
+      --accent:    #6C63FF;
+      --accent-2:  #5A52E0;
+      --text:      #1A1A1A;
+      --text-muted: #666;
+      --text-dim:  #999;
+      --border:    rgba(0,0,0,0.1);
+      --font:      'Inter', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background: var(--accent); color: #fff; }
+
+    /* ── Scrollbar ──────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+    /* ── Utilities ──────────────────────────────────────────── */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font);
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      padding: 0.75rem 1.75rem;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover {
+      background: var(--accent-2);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 32px rgba(108, 99, 255, 0.4);
+    }
+    .btn:active { transform: translateY(0); }
+
+    .btn-lg {
+      font-size: 1.05rem;
+      padding: 1rem 2.5rem;
+      border-radius: 8px;
+    }
+
+    /* ── Nav ────────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(245, 240, 235, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .nav-logo {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+      background: linear-gradient(135deg, #1A1A1A 40%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .nav-btn { padding: 0.55rem 1.25rem; font-size: 0.875rem; }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: all 0.25s;
+    }
+
+    /* ── Hero ───────────────────────────────────────────────── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      padding-top: 64px;
+    }
+
+    /* Neural circuit SVG background */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .hero-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 55% at 70% 45%, rgba(108,99,255,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 70%, rgba(108,99,255,0.04) 0%, transparent 60%);
+    }
+
+    .hero-bg canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.22;
+    }
+
+    /* Hero two-column grid */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      align-items: center;
+      gap: 3rem;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+    }
+
+    .hero-content {
+      position: relative;
+    }
+
+    .hero-visual {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: stretch;
+      height: 100%;
+    }
+
+    .hero-video-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%; /* 16:9 */
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+    }
+
+    .hero-video-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .hero-video-caption {
+      margin-top: 0.6rem;
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      letter-spacing: 0.01em;
+      text-align: right;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-size: clamp(2.8rem, 5vw, 4.8rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.0;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(160deg, #1A1A1A 0%, rgba(26,26,26,0.72) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+      color: rgba(26,26,26,0.65);
+      font-weight: 400;
+      line-height: 1.65;
+      max-width: 580px;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-note {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-dim);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      animation: fadeInUp 1s 1.2s both;
+    }
+    .scroll-indicator .arrow {
+      width: 20px;
+      height: 20px;
+      border-right: 1px solid var(--text-dim);
+      border-bottom: 1px solid var(--text-dim);
+      transform: rotate(45deg);
+      animation: scrollBounce 1.6s ease-in-out infinite;
+    }
+
+    @keyframes scrollBounce {
+      0%, 100% { transform: rotate(45deg) translateY(0); }
+      50% { transform: rotate(45deg) translateY(5px); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateX(-50%) translateY(16px); }
+      to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    /* ── Sections shared ────────────────────────────────────── */
+    section {
+      padding: 7rem 0;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 20px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    h2 {
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 1.75rem;
+      color: var(--text);
+    }
+
+    p {
+      color: rgba(26,26,26,0.65);
+      font-size: 1.05rem;
+      line-height: 1.8;
+      margin-bottom: 1.25rem;
+    }
+    p:last-child { margin-bottom: 0; }
+
+    /* ── Story two-column ───────────────────────────────────── */
+    #story {
+      background: var(--bg-2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 4rem 0;
+    }
+
+    .story-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: stretch;
+    }
+
+    .story-photo-col {
+      display: flex;
+      flex-direction: column;
+      min-height: 400px;
+    }
+
+    .story-photo-col img {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      object-fit: cover;
+      object-position: center 18%;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .photo-credit {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      margin-top: 0.55rem;
+      letter-spacing: 0.01em;
+    }
+
+    .story-quote-col {
+      display: flex;
+      align-items: center;
+    }
+
+    .pull-quote-wrap {
+      max-width: none;
+      margin: 0;
+      text-align: left;
+    }
+
+    .pull-quote-icon {
+      font-size: 4.5rem;
+      line-height: 1;
+      color: var(--accent);
+      opacity: 0.3;
+      font-family: Georgia, serif;
+      margin-bottom: -0.25rem;
+      display: block;
+    }
+
+    .pull-quote {
+      font-size: clamp(1.2rem, 2.4vw, 1.65rem);
+      font-weight: 500;
+      line-height: 1.55;
+      letter-spacing: -0.01em;
+      color: rgba(26,26,26,0.88);
+      margin-bottom: 1.75rem;
+    }
+
+    .pull-quote em {
+      font-style: italic;
+      color: var(--text);
+    }
+
+    .quote-attribution {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+    }
+
+    .quote-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .quote-citation {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      letter-spacing: 0.02em;
+    }
+
+    @media (max-width: 768px) {
+      .story-layout {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      .story-photo-col {
+        min-height: 260px;
+      }
+      .pull-quote-wrap { text-align: left; }
+    }
+
+    /* ── Stats bar ──────────────────────────────────────────── */
+    #stats {
+      padding: 0;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-item {
+      padding: 3.5rem 2rem;
+      text-align: center;
+      position: relative;
+      transition: background 0.2s;
+    }
+    .stat-item:hover { background: rgba(108,99,255,0.04); }
+    .stat-item + .stat-item {
+      border-left: 1px solid var(--border);
+    }
+
+    .stat-number {
+      display: block;
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #1A1A1A 30%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.4;
+      max-width: 200px;
+      margin: 0 auto;
+    }
+
+    /* ── Problem ────────────────────────────────────────────── */
+    #problem {
+      background: var(--bg);
+    }
+
+    .problem-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+
+    .problem-visual {
+      position: relative;
+    }
+
+    .visual-box {
+      aspect-ratio: 4/3;
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .visual-box canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ── Solution ───────────────────────────────────────────── */
+    #solution {
+      background: var(--bg-2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .solution-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 6rem;
+      align-items: stretch;
+    }
+
+    .solution-text {
+      order: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .solution-text p {
+      font-size: 0.96rem;
+      line-height: 1.75;
+    }
+
+    .solution-visual {
+      order: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .solution-visual .visual-box {
+      flex: 1;
+      aspect-ratio: unset;
+      min-height: 420px;
+    }
+
+    .highlight-line {
+      display: block;
+      font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      line-height: 1.4;
+      border-left: 3px solid var(--accent);
+      padding-left: 1.25rem;
+      margin-top: 2rem;
+    }
+
+    /* Feature pills */
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 2rem;
+    }
+    .pill {
+      background: rgba(108,99,255,0.1);
+      border: 1px solid rgba(108,99,255,0.25);
+      color: var(--accent-2);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+    }
+
+    /* ── Why it matters ─────────────────────────────────────── */
+    #why {
+      background: var(--bg);
+    }
+
+    .why-layout {
+      max-width: 720px;
+    }
+
+    /* ── Progress ───────────────────────────────────────────── */
+    #progress {
+      background: var(--bg-2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progress-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+
+    .milestone-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .milestone {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.25rem;
+      padding: 1.25rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .milestone:first-child { border-top: 1px solid var(--border); }
+
+    .milestone-dot {
+      flex-shrink: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 6px;
+    }
+    .milestone-dot.done { background: var(--accent); }
+    .milestone-dot.active {
+      background: transparent;
+      border: 2px solid var(--accent);
+    }
+    .milestone-dot.pending {
+      background: transparent;
+      border: 2px solid var(--border);
+    }
+
+    .milestone-text {
+      flex: 1;
+    }
+    .milestone-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+    .milestone-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .milestone-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+    }
+    .milestone-badge.done { background: rgba(108,99,255,0.15); color: var(--accent); }
+    .milestone-badge.active { background: rgba(59,130,246,0.12); color: #3B6FD4; }
+    .milestone-badge.pending { background: rgba(0,0,0,0.06); color: var(--text-dim); }
+
+    /* ── CTA ────────────────────────────────────────────────── */
+    #cta {
+      background: var(--bg);
+      text-align: center;
+    }
+
+    .cta-inner {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    #cta h2 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    #cta p {
+      font-size: 1.1rem;
+      margin-bottom: 2.75rem;
+      color: rgba(26,26,26,0.65);
+    }
+
+    .cta-glow {
+      display: inline-block;
+      position: relative;
+    }
+    .cta-glow::after {
+      content: '';
+      position: absolute;
+      inset: -12px;
+      border-radius: 16px;
+      background: radial-gradient(ellipse, rgba(108,99,255,0.3) 0%, transparent 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* ── Footer ─────────────────────────────────────────────── */
+    footer {
+      background: var(--bg-2);
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-logo {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #1A1A1A 40%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+
+    .footer-right {
+      text-align: right;
+    }
+
+    .footer-copy {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin: 0;
+    }
+
+    .footer-cite {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin: 0.25rem 0 0;
+    }
+
+    .footer-cite a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .footer-cite a:hover { text-decoration: underline; }
+
+    /* ── Animations ─────────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Mobile ─────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background: rgba(10,10,10,0.97);
+        backdrop-filter: blur(16px);
+        padding: 1.5rem 2rem;
+        gap: 1.25rem;
+        border-bottom: 1px solid var(--border);
+        z-index: 99;
+      }
+      .nav-links.open a { font-size: 1rem; }
+      .hamburger { display: flex; }
+
+      .nav-btn { display: none; }
+      .nav-links.open .mobile-cta { display: inline-block; }
+
+      .stats-bar {
+        grid-template-columns: 1fr;
+      }
+      .stat-item + .stat-item {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .problem-layout,
+      .solution-layout,
+      .progress-layout {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+
+      .solution-text { order: 1; }
+      .solution-visual { order: 2; }
+
+      section { padding: 5rem 0; }
+
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .hero-cta-group { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 0 1.25rem; }
+      h2 { font-size: 1.8rem; }
+      .pull-quote { font-size: 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV ─────────────────────────────────────────────────── -->
+  <nav>
+    <div class="container nav-inner">
+      <a href="#hero" class="nav-logo">NeuroBridge</a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#problem">Problem</a></li>
+        <li><a href="#solution">Solution</a></li>
+        <li><a href="#why">Why It Matters</a></li>
+        <li><a href="#progress">Our Progress</a></li>
+      </ul>
+
+      <div class="nav-right">
+        <a href="#cta" class="btn nav-btn">Back This Project</a>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── HERO ────────────────────────────────────────────────── -->
+  <section id="hero">
+    <div class="hero-bg">
+      <canvas id="neuralCanvas"></canvas>
+    </div>
+
+    <div class="container">
+      <div class="hero-grid">
+
+        <!-- Left: text -->
+        <div class="hero-content">
+          <div class="hero-eyebrow">Neuroscience · AI · Rehabilitation</div>
+          <h1>Every Signal<br>Counts</h1>
+          <p class="hero-sub">
+            Restoring movement for spinal cord injury patients through
+            AI-powered brain-spine interface technology.
+          </p>
+          <div class="hero-cta-group">
+            <a href="#cta" class="btn btn-lg">Back This Project</a>
+            <span class="hero-note">Supporting clinical trials &amp; human trials</span>
+          </div>
+        </div>
+
+        <!-- Right: animated neural signal SVG -->
+        <div class="hero-visual">
+          <div class="hero-video-wrap">
+            <iframe
+              src="https://www.youtube.com/embed/cueLOdw70tU?loop=1&playlist=cueLOdw70tU&controls=1"
+              allow="autoplay; encrypted-media"
+              allowfullscreen
+              loading="lazy"
+              title="Gert-Jan Oskam walking with NeuroBridge technology"></iframe>
+          </div>
+          <p class="hero-video-caption">Gert-Jan Oskam, 2023 · EPFL / CC-BY-SA 4.0</p>
+        </div>
+
+      </div><!-- /.hero-grid -->
+    </div>
+
+    <div class="scroll-indicator">
+      <div class="arrow"></div>
+    </div>
+  </section>
+
+  <!-- ── STORY ───────────────────────────────────────────────── -->
+  <section id="story">
+    <div class="container">
+      <div class="story-layout">
+
+        <!-- Left: photo -->
+        <div class="story-photo-col reveal">
+          <img
+            src="2216x1244.jpg"
+            alt="Gert-Jan Oskam walking with brain-spine interface technology alongside a researcher, his wheelchair visible in the background"
+          />
+          <p class="photo-credit">Photo: EPFL / Gilles Weber, CC-BY-SA 4.0</p>
+        </div>
+
+        <!-- Right: quote -->
+        <div class="story-quote-col reveal" style="transition-delay:0.12s">
+          <div class="pull-quote-wrap">
+            <span class="pull-quote-icon">"</span>
+            <p class="pull-quote">
+              <em>"The stimulation before was controlling me. Now I am controlling
+              the stimulation by my thoughts. That's the big difference."</em>
+            </p>
+            <div class="quote-attribution">
+              <span class="quote-name">— Gert-Jan Oskam, 2023</span>
+              <span class="quote-citation">Lorach et al., <em>Nature</em>, 2023</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STATS ───────────────────────────────────────────────── -->
+  <div id="stats">
+    <div class="stats-bar">
+      <div class="stat-item reveal">
+        <span class="stat-number" data-target="5.4" data-suffix="M">0</span>
+        <span class="stat-label">people living with spinal cord injuries worldwide</span>
+      </div>
+      <div class="stat-item reveal" style="transition-delay:0.1s">
+        <span class="stat-number">12 <span style="font-size:0.5em;font-weight:600;letter-spacing:-0.02em">Years</span></span>
+        <span class="stat-label">how long Gert-Jan waited before walking again</span>
+      </div>
+      <div class="stat-item reveal" style="transition-delay:0.2s">
+        <span class="stat-number">2 <span style="font-size:0.45em;font-weight:600;letter-spacing:-0.02em">in 3</span></span>
+        <span class="stat-label">of all new spinal cord injuries are incomplete, where the brain still tries to send movement signals</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PROBLEM ─────────────────────────────────────────────── -->
+  <section id="problem">
+    <div class="container">
+      <div class="problem-layout">
+        <div class="problem-text">
+          <div class="section-label">The Problem</div>
+          <h2>The signal is<br>not getting through</h2>
+          <p>
+            The spinal cord is the body's communication highway — carrying
+            movement signals from the brain down to the muscles. When it is
+            damaged, that highway is cut off. The brain keeps sending the
+            message. The muscles never receive it.
+          </p>
+          <p>
+            For decades, rehabilitation has focused on working around this
+            break — physiotherapy to strengthen surrounding muscles,
+            exoskeletons to physically support movement, electrical
+            stimulation to prompt responses below the injury. These
+            approaches have helped many patients. But they address the
+            symptoms, not the cause. The signal is still not getting through.
+          </p>
+        </div>
+
+        <div class="problem-visual reveal">
+          <div class="visual-box">
+            <canvas id="spineCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SOLUTION ────────────────────────────────────────────── -->
+  <section id="solution">
+    <div class="container">
+      <div class="solution-layout">
+        <div class="solution-visual reveal">
+          <div class="visual-box">
+            <canvas id="bridgeCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="solution-text">
+          <div class="section-label">Our Solution</div>
+          <h2>The patient's own<br>brain in control</h2>
+          <p>
+            NeuroBridge is designed for people with incomplete spinal cord
+            injuries — where the brain still generates movement commands, but
+            the signal cannot cross the damage. The message exists. It just
+            needs a bridge.
+          </p>
+          <p>
+            That bridge is NeuroBridge. Our AI-powered signal reading
+            technology decodes a patient's movement intentions in real time
+            and wirelessly transmits them to spinal circuits below the
+            injury — bypassing the damage entirely. No external machine
+            deciding when to move. No compensation for what has been lost.
+            The patient's own brain is in control.
+          </p>
+          <p>
+            Unlike existing rehabilitation technologies that compensate for
+            disability through external assistance, NeuroBridge targets the
+            underlying cause: the broken communication between brain and
+            spinal cord. Through continuous AI-driven signal decoding, the
+            system learns and adapts to each patient's unique neural patterns,
+            improving accuracy and responsiveness over time. This means the
+            longer a patient uses NeuroBridge, the more natural their movement
+            becomes.
+          </p>
+
+          <span class="highlight-line">
+            This is not assisted movement. This is restored movement.
+          </span>
+
+          <div class="feature-pills">
+            <span class="pill">Real-time AI decoding</span>
+            <span class="pill">Wireless transmission</span>
+            <span class="pill">Adaptive learning</span>
+            <span class="pill">Patient-controlled</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── WHY ─────────────────────────────────────────────────── -->
+  <section id="why">
+    <div class="container">
+      <div class="why-layout">
+        <div class="section-label">Why It Matters</div>
+        <h2>From managing disability<br>to reversing it</h2>
+        <p>
+          Regaining the ability to walk is not just physical. It transforms
+          independence, mental health, social participation and long-term
+          quality of life. For families, it means watching a loved one reclaim
+          a part of themselves they thought was gone forever.
+        </p>
+        <p>
+          As Gert-Jan described after his first steps: the simple pleasure of
+          standing at a bar with friends represented a significant change in
+          his life. These are the moments NeuroBridge is built for.
+        </p>
+        <p>
+          Current treatments have plateaued. NeuroBridge represents a
+          fundamental shift — from managing disability to reversing it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PROGRESS ────────────────────────────────────────────── -->
+  <section id="progress">
+    <div class="container">
+      <div class="progress-layout">
+        <div>
+          <div class="section-label">Our Progress</div>
+          <h2>Advancing toward<br>clinical trials</h2>
+          <p>
+            NeuroBridge is currently advancing toward clinical trials. Our team
+            combines expertise in neuroscience, biomedical engineering and AI
+            signal processing. We have completed proof-of-concept testing and
+            are seeking funding to accelerate the next phase: human trials in
+            partnership with leading rehabilitation centres.
+          </p>
+          <p>
+            Every dollar raised brings us closer to the moment a patient takes
+            their first independent step.
+          </p>
+        </div>
+
+        <div class="milestone-list reveal">
+          <div class="milestone">
+            <div class="milestone-dot done"></div>
+            <div class="milestone-text">
+              <div class="milestone-title">Team formation</div>
+              <div class="milestone-desc">Neuroscience, biomedical engineering &amp; AI expertise assembled</div>
+            </div>
+            <span class="milestone-badge done">Done</span>
+          </div>
+          <div class="milestone">
+            <div class="milestone-dot done"></div>
+            <div class="milestone-text">
+              <div class="milestone-title">Proof-of-concept</div>
+              <div class="milestone-desc">AI signal decoding validated in controlled environments</div>
+            </div>
+            <span class="milestone-badge done">Done</span>
+          </div>
+          <div class="milestone">
+            <div class="milestone-dot done"></div>
+            <div class="milestone-text">
+              <div class="milestone-title">Wireless prototype</div>
+              <div class="milestone-desc">Device miniaturisation and transmission system completed</div>
+            </div>
+            <span class="milestone-badge done">Done</span>
+          </div>
+          <div class="milestone">
+            <div class="milestone-dot active"></div>
+            <div class="milestone-text">
+              <div class="milestone-title">Funding round</div>
+              <div class="milestone-desc">Raising capital to enter human trial phase</div>
+            </div>
+            <span class="milestone-badge active">In Progress</span>
+          </div>
+          <div class="milestone">
+            <div class="milestone-dot pending"></div>
+            <div class="milestone-text">
+              <div class="milestone-title">Human trials</div>
+              <div class="milestone-desc">Partnership with leading rehabilitation centres</div>
+            </div>
+            <span class="milestone-badge pending">Next</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ─────────────────────────────────────────────────── -->
+  <section id="cta">
+    <div class="container">
+      <div class="cta-inner reveal">
+        <div class="section-label" style="justify-content:center">Support Us</div>
+        <h2>Help us build the bridge</h2>
+        <p>
+          You do not need to be a neuroscientist to change someone's life. By
+          supporting NeuroBridge, you are directly funding the clinical trials
+          that will bring this technology to patients who need it most. Share
+          our story, back our campaign, and help us build the bridge between
+          intention and movement.
+        </p>
+        <div class="cta-glow">
+          <a href="#" class="btn btn-lg">Back This Project</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ──────────────────────────────────────────────── -->
+  <footer>
+    <div class="container footer-inner">
+      <a href="#hero" class="footer-logo">NeuroBridge</a>
+      <div class="footer-right">
+        <p class="footer-copy">© 2026 NeuroBridge. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ── SCRIPTS ─────────────────────────────────────────────── -->
+  <script>
+    /* ─── Hamburger ──────────────────────────────────────── */
+    const hamburger = document.getElementById('hamburger');
+    const navLinks  = document.getElementById('navLinks');
+
+    hamburger.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+    });
+    navLinks.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => navLinks.classList.remove('open'));
+    });
+
+
+    /* ─── Stat counter animation ────────────────────────── */
+    const statNumbers = document.querySelectorAll('.stat-number[data-target]');
+    const counterObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el     = e.target;
+        const target = parseFloat(el.dataset.target);
+        const suffix = el.dataset.suffix || '';
+        const isFloat = el.dataset.target.includes('.');
+        const duration = 1400;
+        const start = performance.now();
+        function tick(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const ease = 1 - Math.pow(1 - progress, 3);
+          const val = target * ease;
+          el.textContent = (isFloat ? val.toFixed(1) : Math.round(val)) + suffix;
+          if (progress < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+        counterObs.unobserve(el);
+      });
+    }, { threshold: 0.4 });
+    statNumbers.forEach(n => counterObs.observe(n));
+
+
+    /* ─── Scroll reveal ──────────────────────────────────── */
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          revealObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(r => revealObs.observe(r));
+
+
+    /* ─── Hero neural canvas ─────────────────────────────── */
+    (function() {
+      const canvas = document.getElementById('neuralCanvas');
+      const ctx    = canvas.getContext('2d');
+      let nodes = [];
+
+      function resize() {
+        canvas.width  = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        buildNodes();
+      }
+
+      function buildNodes() {
+        nodes = [];
+        const count = Math.floor((canvas.width * canvas.height) / 14000);
+        for (let i = 0; i < count; i++) {
+          nodes.push({
+            x:   Math.random() * canvas.width,
+            y:   Math.random() * canvas.height,
+            vx:  (Math.random() - 0.5) * 0.3,
+            vy:  (Math.random() - 0.5) * 0.3,
+            r:   Math.random() * 2 + 1
+          });
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // edges
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const dx = nodes[i].x - nodes[j].x;
+            const dy = nodes[i].y - nodes[j].y;
+            const d  = Math.sqrt(dx*dx + dy*dy);
+            if (d < 140) {
+              ctx.beginPath();
+              ctx.moveTo(nodes[i].x, nodes[i].y);
+              ctx.lineTo(nodes[j].x, nodes[j].y);
+              ctx.strokeStyle = `rgba(108,99,255,${(1 - d/140) * 0.55})`;
+              ctx.lineWidth = 0.7;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // nodes
+        nodes.forEach(n => {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(108,99,255,0.7)';
+          ctx.fill();
+        });
+      }
+
+      function update() {
+        nodes.forEach(n => {
+          n.x += n.vx;
+          n.y += n.vy;
+          if (n.x < 0 || n.x > canvas.width)  n.vx *= -1;
+          if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+        });
+      }
+
+      function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      loop();
+    })();
+
+
+    /* ─── Diagram 1: Signal Break ───────────────────────── */
+    (function() {
+      const canvas = document.getElementById('spineCanvas');
+      const ctx    = canvas.getContext('2d');
+      let t = 0;
+
+      function resize() {
+        canvas.width  = canvas.offsetWidth  || 400;
+        canvas.height = canvas.offsetHeight || 300;
+      }
+
+      // Deterministic noise helper (no random jitter each frame)
+      function rng(seed) {
+        return ((Math.sin(seed * 127.1 + 311.7) * 43758.5453) % 1 + 1) % 1;
+      }
+
+      function drawVertebrae(cx, vy, vw, vh, mode) {
+        vy.forEach((y, i) => {
+          const isBroken = (i === 4 || i === 5);
+          const isBelow  = i > 5;
+
+          // Intervertebral disc hint
+          if (i > 0) {
+            ctx.beginPath();
+            ctx.moveTo(cx - vw * 0.35, y - vh / 2 - 2.5);
+            ctx.lineTo(cx + vw * 0.35, y - vh / 2 - 2.5);
+            ctx.strokeStyle = 'rgba(0,0,0,0.07)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.roundRect(cx - vw / 2, y - vh / 2, vw, vh, 3.5);
+
+          if (mode === 'problem') {
+            if (isBroken) {
+              ctx.fillStyle   = 'rgba(195, 55, 55, 0.09)';
+              ctx.strokeStyle = 'rgba(195, 55, 55, 0.32)';
+            } else if (isBelow) {
+              ctx.fillStyle   = 'rgba(0,0,0,0.04)';
+              ctx.strokeStyle = 'rgba(0,0,0,0.13)';
+            } else {
+              ctx.fillStyle   = 'rgba(108, 99, 255, 0.1)';
+              ctx.strokeStyle = 'rgba(108, 99, 255, 0.32)';
+            }
+          } else {
+            ctx.fillStyle   = isBroken ? 'rgba(108,99,255,0.07)' : 'rgba(108,99,255,0.1)';
+            ctx.strokeStyle = isBroken ? 'rgba(108,99,255,0.22)' : 'rgba(108,99,255,0.36)';
+          }
+          ctx.lineWidth = 1;
+          ctx.fill();
+          ctx.stroke();
+        });
+      }
+
+      function draw() {
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx       = w / 2;
+        const count    = 9;
+        const topY     = h * 0.15;
+        const botY     = h * 0.83;
+        const gap      = (botY - topY) / (count - 1);
+        const vw       = Math.min(58, w * 0.13);
+        const vh       = Math.min(13, gap * 0.42);
+        const vy       = Array.from({length: count}, (_, i) => topY + i * gap);
+        const breakY   = (vy[4] + vy[5]) / 2;
+        const sigEndY  = vy[4] + vh / 2 + 4;
+        const sigResY  = vy[5] - vh / 2 - 4;
+
+        // ── Spinal canal background
+        ctx.beginPath();
+        ctx.moveTo(cx, topY - 18);
+        ctx.lineTo(cx, botY + 18);
+        ctx.strokeStyle = 'rgba(0,0,0,0.05)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([]);
+        ctx.stroke();
+
+        // ── Vertebrae
+        drawVertebrae(cx, vy, vw, vh, 'problem');
+
+        // ── Active signal line: top → break
+        const gA = ctx.createLinearGradient(0, topY - 18, 0, sigEndY);
+        gA.addColorStop(0, 'rgba(108, 99, 255, 1)');
+        gA.addColorStop(1, 'rgba(108, 99, 255, 0.5)');
+        ctx.beginPath();
+        ctx.moveTo(cx, topY - 18);
+        ctx.lineTo(cx, sigEndY);
+        ctx.strokeStyle = gA;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([]);
+        ctx.stroke();
+
+        // ── Disruption zone: scattered dots (static positions, pulsing opacity)
+        for (let i = 0; i < 11; i++) {
+          const angle  = rng(i) * Math.PI * 2;
+          const radius = 5 + rng(i + 50) * 11;
+          const ox = cx + Math.cos(angle) * radius * 0.85;
+          const oy = breakY + Math.sin(angle) * radius * 0.55;
+          const alpha = 0.25 + 0.25 * Math.sin(t * 0.038 + i * 1.1);
+          ctx.beginPath();
+          ctx.arc(ox, oy, 1.4 + rng(i + 20) * 0.8, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(195, 55, 55, ${alpha})`;
+          ctx.fill();
+        }
+
+        // Break × mark
+        const xs = 5.5;
+        ctx.save();
+        ctx.translate(cx, breakY);
+        ctx.strokeStyle = 'rgba(185, 45, 45, 0.82)';
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-xs, -xs); ctx.lineTo(xs, xs);
+        ctx.moveTo(xs, -xs);  ctx.lineTo(-xs, xs);
+        ctx.stroke();
+        ctx.restore();
+
+        // ── Inactive signal line: below break (grey dashed)
+        ctx.beginPath();
+        ctx.moveTo(cx, sigResY);
+        ctx.lineTo(cx, botY + 18);
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.16)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([3, 6]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // ── Pulse dot cycling above break
+        const travel = sigEndY - (topY - 18);
+        const raw    = (t * 1.5) % (travel + 40);
+        const pulseY = (topY - 18) + raw;
+        if (pulseY < sigEndY - 5) {
+          const fade = Math.min(1, (sigEndY - pulseY) / 22);
+          ctx.beginPath();
+          ctx.arc(cx, pulseY, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(108,99,255,${fade * 0.92})`;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(cx, pulseY, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(108,99,255,${fade * 0.11})`;
+          ctx.fill();
+        }
+
+        // ── Top endpoint: Motor cortex
+        ctx.beginPath();
+        ctx.arc(cx, topY - 20, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(108,99,255,0.78)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, topY - 20, 9, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(108,99,255,0.11)';
+        ctx.fill();
+        ctx.font = '500 9px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(26,26,26,0.5)';
+        ctx.textAlign = 'left';
+        ctx.fillText('Motor cortex', cx + 13, topY - 16);
+
+        // ── Break label: "Signal interrupted"
+        const lx = cx + vw / 2 + 12;
+        ctx.beginPath();
+        ctx.moveTo(cx + xs + 2, breakY - 1);
+        ctx.lineTo(lx - 3, breakY - 1);
+        ctx.strokeStyle = 'rgba(185,45,45,0.28)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        ctx.font = '600 9px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(170,38,38,0.82)';
+        ctx.textAlign = 'left';
+        ctx.fillText('Signal interrupted', lx, breakY + 3);
+
+        // ── Bottom endpoint: Muscle (greyed out)
+        ctx.beginPath();
+        ctx.arc(cx, botY + 20, 4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.14)';
+        ctx.fill();
+        ctx.font = '500 9px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(26,26,26,0.28)';
+        ctx.textAlign = 'left';
+        ctx.fillText('Muscle (no signal)', cx + 13, botY + 24);
+
+        t++;
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      draw();
+    })();
+
+
+    /* ─── Diagram 2: AI Bridge ───────────────────────────── */
+    (function() {
+      const canvas = document.getElementById('bridgeCanvas');
+      const ctx    = canvas.getContext('2d');
+      let t = 0;
+
+      function resize() {
+        canvas.width  = canvas.offsetWidth  || 400;
+        canvas.height = canvas.offsetHeight || 300;
+      }
+
+      // Quadratic bezier point
+      function qbez(p, x0, y0, x1, y1, x2, y2) {
+        const m = 1 - p;
+        return { x: m*m*x0 + 2*m*p*x1 + p*p*x2,
+                 y: m*m*y0 + 2*m*p*y1 + p*p*y2 };
+      }
+
+      function draw() {
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx    = w / 2;
+        const count = 9;
+        const topY  = h * 0.15;
+        const botY  = h * 0.83;
+        const gap   = (botY - topY) / (count - 1);
+        const vw    = Math.min(58, w * 0.13);
+        const vh    = Math.min(13, gap * 0.42);
+        const vy    = Array.from({length: count}, (_, i) => topY + i * gap);
+        const arcS  = vy[4] + vh / 2 + 4;   // arc start Y
+        const arcE  = vy[5] - vh / 2 - 4;   // arc end Y
+        const cpX   = cx + Math.min(w * 0.26, 82);
+        const cpY   = (arcS + arcE) / 2;
+
+        // ── Spinal canal background
+        ctx.beginPath();
+        ctx.moveTo(cx, topY - 18);
+        ctx.lineTo(cx, botY + 18);
+        ctx.strokeStyle = 'rgba(0,0,0,0.05)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([]);
+        ctx.stroke();
+
+        // ── Vertebrae
+        vy.forEach((y, i) => {
+          const isBroken = (i === 4 || i === 5);
+          if (i > 0) {
+            ctx.beginPath();
+            ctx.moveTo(cx - vw * 0.35, y - vh/2 - 2.5);
+            ctx.lineTo(cx + vw * 0.35, y - vh/2 - 2.5);
+            ctx.strokeStyle = 'rgba(0,0,0,0.07)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.roundRect(cx - vw/2, y - vh/2, vw, vh, 3.5);
+          ctx.fillStyle   = isBroken ? 'rgba(108,99,255,0.07)' : 'rgba(108,99,255,0.1)';
+          ctx.strokeStyle = isBroken ? 'rgba(108,99,255,0.22)' : 'rgba(108,99,255,0.36)';
+          ctx.lineWidth = 1;
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // ── Signal ABOVE break (active)
+        const gA = ctx.createLinearGradient(0, topY - 18, 0, arcS);
+        gA.addColorStop(0, 'rgba(108,99,255,1)');
+        gA.addColorStop(1, 'rgba(108,99,255,0.6)');
+        ctx.beginPath();
+        ctx.moveTo(cx, topY - 18);
+        ctx.lineTo(cx, arcS);
+        ctx.strokeStyle = gA;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([]);
+        ctx.stroke();
+
+        // ── Bridge arc: layered glow
+        [
+          { lw: 14, a: 0.05 },
+          { lw: 8,  a: 0.12 },
+          { lw: 4,  a: 0.28 },
+          { lw: 2,  a: 0.88 }
+        ].forEach(({ lw, a }) => {
+          ctx.beginPath();
+          ctx.moveTo(cx, arcS);
+          ctx.quadraticCurveTo(cpX, cpY, cx, arcE);
+          ctx.strokeStyle = `rgba(108,99,255,${a})`;
+          ctx.lineWidth = lw;
+          ctx.setLineDash([]);
+          ctx.stroke();
+        });
+
+        // ── Signal BELOW bridge (fully active)
+        const gB = ctx.createLinearGradient(0, arcE, 0, botY + 18);
+        gB.addColorStop(0, 'rgba(108,99,255,0.72)');
+        gB.addColorStop(1, 'rgba(108,99,255,0.95)');
+        ctx.beginPath();
+        ctx.moveTo(cx, arcE);
+        ctx.lineTo(cx, botY + 18);
+        ctx.strokeStyle = gB;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // ── Animated pulse along full path
+        const segA   = arcS - (topY - 18);
+        const segArc = (arcE - arcS) * 1.38;
+        const segB   = (botY + 18) - arcE;
+        const total  = segA + segArc + segB;
+        const pos    = (t * 1.3) % total;
+
+        let px, py;
+        if (pos < segA) {
+          px = cx;
+          py = (topY - 18) + pos;
+        } else if (pos < segA + segArc) {
+          const pt = qbez((pos - segA) / segArc, cx, arcS, cpX, cpY, cx, arcE);
+          px = pt.x; py = pt.y;
+        } else {
+          px = cx;
+          py = arcE + (pos - segA - segArc);
+        }
+
+        ctx.beginPath();
+        ctx.arc(px, py, 4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(108,99,255,0.95)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px, py, 9, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(108,99,255,0.13)';
+        ctx.fill();
+
+        // ── "NeuroBridge AI" label at arc apex
+        const apex = qbez(0.5, cx, arcS, cpX, cpY, cx, arcE);
+        ctx.font = '600 9px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(108,99,255,0.88)';
+        ctx.textAlign = 'left';
+        ctx.fillText('NeuroBridge AI', apex.x + 7, apex.y + 4);
+
+        // ── Top endpoint
+        ctx.beginPath();
+        ctx.arc(cx, topY - 20, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(108,99,255,0.78)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, topY - 20, 9, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(108,99,255,0.11)';
+        ctx.fill();
+        ctx.font = '500 9px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(26,26,26,0.5)';
+        ctx.textAlign = 'left';
+        ctx.fillText('Motor cortex', cx + 13, topY - 16);
+
+        // ── Bottom endpoint (active)
+        ctx.beginPath();
+        ctx.arc(cx, botY + 20, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(108,99,255,0.75)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, botY + 20, 9, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(108,99,255,0.11)';
+        ctx.fill();
+        ctx.font = '500 9px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(26,26,26,0.5)';
+        ctx.textAlign = 'left';
+        ctx.fillText('Signal restored', cx + 13, botY + 24);
+
+        t++;
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      draw();
+    })();
+  </script>
+</body>
+</html>
